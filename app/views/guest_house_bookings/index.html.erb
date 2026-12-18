@@ -80,18 +80,21 @@
           <%= form.label :guest_house_id, "Guest House Name" %>
           <% guest_house_options = @guest_houses.map do |house|
                if house.partner_owned?
-                 [ "#{house.name} (#{house.partner_company} - book on #{house.partner_company} portal)", house.id,
-                   { data: { partner_code: house.partner_company, partner_url: guest_house_partner_path(house.partner_company, to: "book") } } ]
+                 [ "#{house.name} (#{house.partner_company})", house.id,
+                   { data: { partner_code: house.partner_company, partner_house: house.name, partner_url: guest_house_partner_path(house.partner_company, to: "book") } } ]
                else
                  [ house.display_name, house.id ]
                end
              end %>
           <%= form.select :guest_house_id, guest_house_options, { prompt: "Choose guest house" }, class: "guest-house-select", required: true, data: { guest_house_select: true } %>
         </div>
-        <div class="guest-house-partner-note guest-house-partner-redirect" data-guest-house-partner-redirect hidden>
-          <strong>This guest house belongs to <span data-guest-house-partner-code></span></strong>
-          <span>Its booking, check-in, bill and payment are handled by the <span data-guest-house-partner-code></span> guest house admin. You will be signed in to the <span data-guest-house-partner-code></span> portal as a <%= GuestHousePartners.company_code %> employee.</span>
-          <a href="#" class="guest-house-btn" data-guest-house-partner-link data-turbo="false">Continue on <span data-guest-house-partner-code></span> portal &rarr;</a>
+        <div class="guest-house-partner-redirect" data-guest-house-partner-redirect hidden>
+          <div class="guest-house-partner-redirect__main">
+            <span class="guest-house-partner-card__code" data-guest-house-partner-code></span>
+            <strong class="guest-house-partner-redirect__name" data-guest-house-partner-house></strong>
+            <span class="guest-house-partner-redirect__copy">Booking, check-in, bill and payment are handled by the <span data-guest-house-partner-code></span> guest house admin on the <span data-guest-house-partner-code></span> portal. You stay a <%= GuestHousePartners.company_code %> employee there.</span>
+          </div>
+          <a href="#" class="guest-house-btn guest-house-partner-redirect__btn" data-guest-house-partner-link data-turbo="false">Book on partner portal &rarr;</a>
         </div>
         <div class="guest-house-field" data-guest-house-parent-schedule-field <%= "hidden" unless booking_type_selected && !external_booking %>>
           <%= form.label :booking_date, "Check-in Date" %>

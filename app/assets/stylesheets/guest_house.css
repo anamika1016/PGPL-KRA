@@ -1859,25 +1859,56 @@
 
 .guest-house-partner-redirect {
   grid-column: 1 / -1;
-  gap: 8px;
-  padding: 14px 16px;
-  border: 1px solid #bfdbfe;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 16px 18px;
+  border: 1px solid #c7d2fe;
+  border-left: 4px solid var(--guest-house-blue);
   border-radius: 10px;
+  background: #eef2ff;
 }
 
 .guest-house-partner-redirect[hidden] {
   display: none;
 }
 
-.guest-house-partner-redirect .guest-house-btn {
-  justify-self: start;
-  width: auto;
+.guest-house-partner-redirect__main {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 6px;
+  min-width: 0;
 }
 
-.guest-house-partner-redirect .guest-house-btn span,
-.guest-house-partner-redirect strong span {
-  color: inherit;
-  font-size: inherit;
+.guest-house-partner-redirect__name {
+  color: var(--guest-house-text);
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.guest-house-partner-redirect__copy {
+  color: var(--guest-house-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.guest-house-partner-redirect__copy span {
+  font-weight: 600;
+}
+
+.guest-house-partner-redirect__btn {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .guest-house-partner-redirect__btn {
+    width: 100%;
+    text-align: center;
+  }
 }
 
 

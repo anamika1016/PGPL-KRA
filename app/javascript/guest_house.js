@@ -38,12 +38,19 @@ const initGuestHouse = () => {
       const option = select.selectedOptions[0];
       const partnerUrl = option?.dataset.partnerUrl;
       notice.hidden = !partnerUrl;
-      if (submit) submit.disabled = Boolean(partnerUrl);
+      if (submit) {
+        submit.disabled = Boolean(partnerUrl);
+        submit.style.display = partnerUrl ? "none" : "";
+      }
       if (!partnerUrl) return;
 
       link.href = partnerUrl;
+      link.textContent = `Book on ${option.dataset.partnerCode} portal \u2192`;
       notice.querySelectorAll("[data-guest-house-partner-code]").forEach((code) => {
         code.textContent = option.dataset.partnerCode;
+      });
+      notice.querySelectorAll("[data-guest-house-partner-house]").forEach((house) => {
+        house.textContent = option.dataset.partnerHouse;
       });
     };
 
