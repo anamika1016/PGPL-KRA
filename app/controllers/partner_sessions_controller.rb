@@ -31,10 +31,16 @@ class PartnerSessionsController < ApplicationController
     account_code = "#{partner_code}-#{fields[:emp_code].strip}".upcase
     email = fields[:email].strip.downcase
 
-    user = User.find_by(partner_company: partner_code, employee_code: account_code)
+    # A partner account of the same company with this email (e.g. one an admin marked as a
+    # partner account) is reused even if its code was typed differently ("ASA-023" vs "23").
+    user = User.find_by(partner_company: partner_code, employee_code: account_code) ||
+      User.where(partner_company: partner_code).find_by("LOWER(email) = ?", email)
     email_owner = User.where("LOWER(email) = ?", email).where.not(id: user&.id).first
     # Never take over a local account (or another partner's) that already uses this email.
-    return nil if user.nil? && email_owner.present?
+    if user.nil? && email_owner.present?
+      Rails.logger.warn("[Partner sign-in] #{account_code} refused: #{email} belongs to user ##{email_owner.id} (#{email_owner.employee_code}, partner_company=#{email_owner.partner_company.inspect})")
+      return nil
+    end
 
     user ||= User.new(partner_company: partner_code, employee_code: account_code, role: "employee", password: SecureRandom.base58(32))
     user.email = email if email_owner.nil?
