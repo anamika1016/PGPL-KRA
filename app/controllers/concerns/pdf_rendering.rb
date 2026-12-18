@@ -45,7 +45,8 @@ module PdfRendering
   end
 
   def ensure_wkhtmltopdf_binary!
-    return if WkhtmltopdfBinary.executable?(WickedPdf.config[:exe_path].to_s)
+    current = WickedPdf.config[:exe_path].to_s
+    return if WkhtmltopdfBinary.executable?(current) && WkhtmltopdfBinary.native?(current)
 
     resolved = WkhtmltopdfBinary.resolve
     WickedPdf.config[:exe_path] = resolved if resolved.present?

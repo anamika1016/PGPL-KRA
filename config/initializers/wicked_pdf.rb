@@ -7,8 +7,17 @@
 module WkhtmltopdfBinary
   SYSTEM_PATHS = %w[/usr/local/bin/wkhtmltopdf /usr/bin/wkhtmltopdf].freeze
 
+  # Native binaries first: /usr/local/bin/wkhtmltopdf is often the gem's Ruby wrapper, which
+  # fails when it cannot unpack its binary into the gem folder (Permission denied).
   def self.resolve
-    candidates.find { |path| executable?(path) }
+    usable = candidates.select { |path| executable?(path) }
+    usable.find { |path| native?(path) } || usable.first
+  end
+
+  def self.native?(path)
+    File.binread(path, 4) == "\x7FELF".b
+  rescue StandardError
+    false
   end
 
   def self.candidates
