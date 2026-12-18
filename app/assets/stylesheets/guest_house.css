@@ -1856,3 +1856,27 @@
     display: block;
   }
 }
+
+.guest-house-partner-redirect {
+  grid-column: 1 / -1;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+}
+
+.guest-house-partner-redirect[hidden] {
+  display: none;
+}
+
+.guest-house-partner-redirect .guest-house-btn {
+  justify-self: start;
+  width: auto;
+}
+
+.guest-house-partner-redirect .guest-house-btn span,
+.guest-house-partner-redirect strong span {
+  color: inherit;
+  font-size: inherit;
+}
+

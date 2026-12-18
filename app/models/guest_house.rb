@@ -11,10 +11,17 @@ class GuestHouse < ApplicationRecord
   validates :total_rooms, numericality: { only_integer: true, greater_than: 0 }
   validates :room_charge_per_day, numericality: { greater_than_or_equal_to: 0 }
   validate :total_rooms_not_below_active_allocations
+  validate :partner_company_is_connected, if: -> { partner_company.present? && will_save_change_to_partner_company? }
 
   scope :active, -> { where(active: true) }
   scope :ordered, -> { order(Arel.sql("lower(name) asc")) }
   scope :managed_by, ->(user) { where(manager_user_id: user.id) }
+  scope :own_company, -> { where(partner_company: [ nil, "" ]) }
+
+  # Run by a partner company: booked on that company's portal, not here.
+  def partner_owned?
+    partner_company.present?
+  end
 
   def display_name
     "#{name} (#{total_rooms} rooms, Rs. #{format('%.2f', room_charge_per_day || 0)}/bed/day)"
@@ -28,6 +35,13 @@ class GuestHouse < ApplicationRecord
 
   def normalize_name
     self.name = name.to_s.strip.squeeze(" ")
+    self.partner_company = partner_company.to_s.strip.upcase.presence
+  end
+
+  def partner_company_is_connected
+    return if GuestHousePartners.find(partner_company)
+
+    errors.add(:partner_company, "#{partner_company} is not a connected partner company")
   end
 
   def total_rooms_not_below_active_allocations

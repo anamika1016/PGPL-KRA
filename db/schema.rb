@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_10_100000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -358,6 +358,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_10_100000) do
     t.datetime "updated_at", null: false
     t.decimal "room_charge_per_day", precision: 10, scale: 2, default: "0.0", null: false
     t.text "facility_rates"
+    t.string "partner_company"
     t.index "lower((name)::text)", name: "index_guest_houses_on_lower_name", unique: true
     t.index ["created_by_id"], name: "index_guest_houses_on_created_by_id"
     t.index ["manager_user_id"], name: "index_guest_houses_on_manager_user_id"

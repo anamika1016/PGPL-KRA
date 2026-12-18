@@ -68,6 +68,6 @@ class GuestHousesController < ApplicationController
   end
 
   def guest_house_params
-    params.require(:guest_house).permit(:name, :total_rooms, :manager_user_id, :room_charge_per_day, :active)
+    params.require(:guest_house).permit(:name, :total_rooms, :manager_user_id, :room_charge_per_day, :active, :partner_company)
   end
 end

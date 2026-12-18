@@ -34,14 +34,14 @@
         <strong>Booking as a <%= current_user.partner_company %> employee</strong>
         <span>Your booking goes to the <%= GuestHousePartners.company_code %> guest house admin, who will handle check-in, bill and payment. Updates come to <%= current_user.email %>.</span>
       </section>
-    <% elsif GuestHousePartners.any? %>
+    <% elsif (unlisted_partners = GuestHousePartners.all.reject { |partner| @guest_houses.any? { |house| house.partner_company == partner.code } }).any? %>
       <section class="guest-house-panel guest-house-partner-panel">
         <div class="guest-house-panel__header">
           <h2 class="guest-house-section-title">Other Company Guest Houses</h2>
           <p class="guest-house-section-copy">Book a guest house of a partner company. You will be signed in to their portal and their guest house admin will handle the stay.</p>
         </div>
         <div class="guest-house-partner-list">
-          <% GuestHousePartners.all.each do |partner| %>
+          <% unlisted_partners.each do |partner| %>
             <%= link_to guest_house_partner_path(partner.code, to: "book"), class: "guest-house-partner-card", data: { turbo: false } do %>
               <span class="guest-house-partner-card__code"><%= partner.code %></span>
               <strong><%= partner.label %></strong>
@@ -78,7 +78,20 @@
         </div>
         <div class="guest-house-field">
           <%= form.label :guest_house_id, "Guest House Name" %>
-          <%= form.select :guest_house_id, @guest_houses.map { |house| [house.display_name, house.id] }, { prompt: "Choose guest house" }, class: "guest-house-select", required: true %>
+          <% guest_house_options = @guest_houses.map do |house|
+               if house.partner_owned?
+                 [ "#{house.name} (#{house.partner_company} - book on #{house.partner_company} portal)", house.id,
+                   { data: { partner_code: house.partner_company, partner_url: guest_house_partner_path(house.partner_company, to: "book") } } ]
+               else
+                 [ house.display_name, house.id ]
+               end
+             end %>
+          <%= form.select :guest_house_id, guest_house_options, { prompt: "Choose guest house" }, class: "guest-house-select", required: true, data: { guest_house_select: true } %>
+        </div>
+        <div class="guest-house-partner-note guest-house-partner-redirect" data-guest-house-partner-redirect hidden>
+          <strong>This guest house belongs to <span data-guest-house-partner-code></span></strong>
+          <span>Its booking, check-in, bill and payment are handled by the <span data-guest-house-partner-code></span> guest house admin. You will be signed in to the <span data-guest-house-partner-code></span> portal as a <%= GuestHousePartners.company_code %> employee.</span>
+          <a href="#" class="guest-house-btn" data-guest-house-partner-link data-turbo="false">Continue on <span data-guest-house-partner-code></span> portal &rarr;</a>
         </div>
         <div class="guest-house-field" data-guest-house-parent-schedule-field <%= "hidden" unless booking_type_selected && !external_booking %>>
           <%= form.label :booking_date, "Check-in Date" %>
@@ -203,7 +216,7 @@
           </div>
         </div>
         <div class="guest-house-actions guest-house-actions--end">
-          <%= form.submit "Submit Booking", class: "guest-house-btn" %>
+          <%= form.submit "Submit Booking", class: "guest-house-btn", data: { guest_house_submit: true } %>
         </div>
       <% end %>
     </section>

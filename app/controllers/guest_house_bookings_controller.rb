@@ -347,6 +347,7 @@ class GuestHouseBookingsController < ApplicationController
 
   def load_guest_house_context
     @guest_houses = GuestHouse.active.ordered
+    @guest_houses = @guest_houses.own_company if current_user.partner_company.present?
     @admin_booking_count = guest_house_admin? ? GuestHouseBooking.for_admin(current_user).where(status: %w[confirmed accepted checked_in]).count : 0
   end
 

@@ -47,6 +47,12 @@
           <%= form.label :manager_user_id, "Guest House Admin" %>
           <%= form.select :manager_user_id, @manager_options, { include_blank: "Choose admin user" }, class: "guest-house-select" %>
         </div>
+        <% if GuestHousePartners.any? %>
+          <div class="guest-house-field">
+            <%= form.label :partner_company, "Belongs To" %>
+            <%= form.select :partner_company, guest_house_owner_options(@guest_house), {}, class: "guest-house-select" %>
+          </div>
+        <% end %>
         <div class="guest-house-actions guest-house-actions--end">
           <%= form.submit "Add Guest House", class: "guest-house-btn" %>
         </div>
@@ -57,7 +63,7 @@
       <div class="guest-house-panel__header guest-house-panel__header--split">
         <div>
           <h2 class="guest-house-section-title">Guest Houses</h2>
-          <p class="guest-house-section-copy">Update room count, manager assignment and active status from one place.</p>
+          <p class="guest-house-section-copy">Update room count, manager assignment, owner company and active status from one place. A guest house that belongs to a partner company is booked on that company's portal.</p>
         </div>
       </div>
       <div class="guest-house-master-list">
@@ -80,6 +86,12 @@
                 <%= form.label :manager_user_id, "Admin" %>
                 <%= form.select :manager_user_id, @manager_options, { include_blank: "Choose admin user" }, class: "guest-house-select" %>
               </div>
+              <% if GuestHousePartners.any? || house.partner_owned? %>
+                <div class="guest-house-field">
+                  <%= form.label :partner_company, "Belongs To" %>
+                  <%= form.select :partner_company, guest_house_owner_options(house), {}, class: "guest-house-select" %>
+                </div>
+              <% end %>
               <div class="guest-house-field guest-house-field--toggle">
                 <span class="guest-house-field-label">Active</span>
                 <label class="guest-house-toggle">

@@ -48,6 +48,7 @@ class GuestHouseBooking < ApplicationRecord
   validate :actual_checkout_after_checkin
   validate :rooms_do_not_exceed_guest_house
   validate :guest_house_must_be_active, on: :create
+  validate :guest_house_must_be_own_company, if: -> { new_record? || will_save_change_to_guest_house_id? }
   validate :booking_date_cannot_be_in_past, on: :create
   validate :room_type_matches_designation
   validate :guest_details_match_booking_basis
@@ -435,6 +436,12 @@ class GuestHouseBooking < ApplicationRecord
 
   def guest_house_must_be_active
     errors.add(:guest_house, "is not active") if guest_house.present? && !guest_house.active?
+  end
+
+  def guest_house_must_be_own_company
+    return unless guest_house&.partner_owned?
+
+    errors.add(:base, "#{guest_house.name} is a #{guest_house.partner_company} guest house. Please book it on the #{guest_house.partner_company} portal.")
   end
 
   def booking_date_cannot_be_in_past

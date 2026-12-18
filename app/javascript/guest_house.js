@@ -24,6 +24,33 @@ const initGuestHouse = () => {
     syncCheckoutDate();
   }
 
+  // A guest house run by a partner company is booked on that company's portal.
+  document.querySelectorAll("[data-guest-house-select]").forEach((select) => {
+    if (select.dataset.guestHouseBound === "true") return;
+    select.dataset.guestHouseBound = "true";
+    const form = select.closest("form");
+    const notice = form?.querySelector("[data-guest-house-partner-redirect]");
+    const link = notice?.querySelector("[data-guest-house-partner-link]");
+    const submit = form?.querySelector("[data-guest-house-submit]");
+    if (!notice || !link) return;
+
+    const syncPartnerGuestHouse = () => {
+      const option = select.selectedOptions[0];
+      const partnerUrl = option?.dataset.partnerUrl;
+      notice.hidden = !partnerUrl;
+      if (submit) submit.disabled = Boolean(partnerUrl);
+      if (!partnerUrl) return;
+
+      link.href = partnerUrl;
+      notice.querySelectorAll("[data-guest-house-partner-code]").forEach((code) => {
+        code.textContent = option.dataset.partnerCode;
+      });
+    };
+
+    select.addEventListener("change", syncPartnerGuestHouse);
+    syncPartnerGuestHouse();
+  });
+
   document.querySelectorAll("[data-guest-house-occupants]").forEach((section) => {
     const form = section.closest("form");
     const bookingFor = form?.querySelector("[data-guest-house-booking-for]");
