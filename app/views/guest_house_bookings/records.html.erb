@@ -32,11 +32,6 @@
       </div>
       <div class="guest-house-toolbar__actions">
         <%= link_to "New Booking", guest_house_bookings_path, class: "guest-house-btn" %>
-        <% if current_user.partner_company.blank? %>
-          <% GuestHousePartners.all.each do |partner| %>
-            <%= link_to "My #{partner.code} Bookings", guest_house_partner_path(partner.code, to: "records"), class: "guest-house-btn light", data: { turbo: false } %>
-          <% end %>
-        <% end %>
         <% if current_user.hod? || current_user.managed_guest_houses.exists? %>
           <%= link_to "Admin Bookings", admin_guest_house_bookings_path, class: "guest-house-btn secondary" %>
         <% end %>
@@ -60,5 +55,49 @@
         <div class="guest-house-empty">No booking records found.</div>
       <% end %>
     </section>
+
+    <% @partner_bookings.to_h.each do |partner, partner_bookings| %>
+      <section class="guest-house-panel guest-house-partner-bookings">
+        <div class="guest-house-panel__header guest-house-panel__header--split">
+          <div>
+            <h2 class="guest-house-section-title"><span class="guest-house-partner-card__code"><%= partner.code %></span> <%= partner.code %> Guest House Bookings</h2>
+            <p class="guest-house-section-copy">
+              <%= current_user.hod? ? "Bookings #{GuestHousePartners.company_code} employees made on the #{partner.code} portal." : "Bookings you made on the #{partner.code} portal." %>
+              Acceptance, check-in, bill and payment are handled there.
+            </p>
+          </div>
+          <%= link_to "Open on #{partner.code} portal", guest_house_partner_path(partner.code, to: "records"), class: "guest-house-btn light", data: { turbo: false } %>
+        </div>
+
+        <% if partner_bookings.nil? %>
+          <div class="guest-house-empty">Could not load bookings from the <%= partner.code %> portal right now. Use "Open on <%= partner.code %> portal" to see them there.</div>
+        <% elsif partner_bookings.empty? %>
+          <div class="guest-house-empty">No bookings on the <%= partner.code %> portal yet.</div>
+        <% else %>
+          <div class="guest-house-partner-booking-list">
+            <% partner_bookings.each do |booking| %>
+              <article class="guest-house-partner-booking">
+                <div class="guest-house-partner-booking__head">
+                  <strong><%= booking["reference"] %></strong>
+                  <span class="guest-house-badge"><%= booking["status"] %></span>
+                </div>
+                <dl class="guest-house-notification__details">
+                  <% if current_user.hod? %>
+                    <div><dt>Booked by</dt><dd><%= booking["booked_by"] %><%= " (Emp. Code #{booking["employee_code"]})" if booking["employee_code"].present? %></dd></div>
+                  <% end %>
+                  <div><dt>Guest house</dt><dd><%= booking["guest_house"] %> &middot; <%= booking["booking_for"] %></dd></div>
+                  <div><dt>Stay</dt><dd><%= booking["checkin"] %> to <%= booking["checkout"] %> &middot; <%= pluralize(booking["rooms"].to_i, "room") %></dd></div>
+                  <% if booking["guests"].present? %>
+                    <div><dt>Guests</dt><dd><%= Array(booking["guests"]).join(", ") %></dd></div>
+                  <% end %>
+                  <div><dt>Payment</dt><dd><%= booking["payment_status"] %><%= " · Rs. #{booking["amount"]}" if booking["amount"].present? %></dd></div>
+                  <div><dt>Booked on</dt><dd><%= booking["booked_on"] %></dd></div>
+                </dl>
+              </article>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
   </div>
 </div>

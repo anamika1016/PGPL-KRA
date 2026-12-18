@@ -190,6 +190,7 @@ resources :guest_houses, path: "guest-house-master", except: [ :new, :edit ]
   # Guest houses of partner companies (separate portals on other servers)
   get "guest-house/partners/:code", to: "guest_house_partner_links#show", as: :guest_house_partner
   post "partner-sign-in", to: "partner_sessions#create", as: :partner_sign_in
+  post "partner-bookings", to: "partner_bookings#index", as: :partner_bookings
 
   resources :guest_house_bookings, path: "guest-house", only: [ :index, :create, :show, :destroy ] do
     collection do

@@ -58,6 +58,7 @@ class GuestHouseBookingsController < ApplicationController
                                .recent_first
     @record_status_counts = @record_bookings.unscope(:order).group(:status).count
     @facilities_by_house = {}
+    load_partner_bookings
   end
 
   def create
@@ -343,6 +344,17 @@ class GuestHouseBookingsController < ApplicationController
            margin: { top: 8, bottom: 8, left: 8, right: 8 },
            disposition: disposition,
            print_media_type: true
+  end
+
+  # Bookings this employee (or, for HOD, any employee of this company) made on partner portals.
+  def load_partner_bookings
+    @partner_bookings = {}
+    return if current_user.partner_company.present?
+
+    scope = current_user.hod? ? "all" : "mine"
+    GuestHousePartners.all.each do |partner|
+      @partner_bookings[partner] = GuestHousePartners.fetch_bookings(partner, current_user, scope: scope)
+    end
   end
 
   def load_guest_house_context

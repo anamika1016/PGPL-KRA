@@ -1,4 +1,6 @@
 require "openssl"
+require "net/http"
+require "json"
 
 # Guest houses of partner companies that run their own copy of this portal on another server
 # (e.g. ASA <-> PGPL). An employee picks a partner guest house, is sent to the partner portal
@@ -76,7 +78,54 @@ class GuestHousePartners
       fields.merge(partner: partner)
     end
 
+    BOOKING_FIELDS = %i[from emp_code email scope expires_at].freeze
+    BOOKING_SCOPES = %w[mine all].freeze
+
+    # Bookings an employee of this company made on the partner portal ("mine"), or all of
+    # this company's employees' bookings there ("all", for HOD). Returns an array of hashes,
+    # or nil when the partner portal could not be reached.
+    def fetch_bookings(partner, user, scope: "mine", now: Time.current)
+      fields = {
+        from: company_code,
+        emp_code: user.employee_code.to_s.strip,
+        email: user.email.to_s.strip.downcase,
+        scope: BOOKING_SCOPES.include?(scope.to_s) ? scope.to_s : "mine",
+        expires_at: (now + VALID_FOR).to_i.to_s
+      }
+      fields[:signature] = sign_bookings(partner.secret, fields)
+
+      uri = URI("#{partner.url}/partner-bookings")
+      response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 3, read_timeout: 5) do |http|
+        http.post(uri.request_uri, URI.encode_www_form(fields), "Content-Type" => "application/x-www-form-urlencoded", "Accept" => "application/json")
+      end
+      return nil unless response.is_a?(Net::HTTPSuccess)
+
+      Array(JSON.parse(response.body)["bookings"])
+    rescue StandardError => e
+      Rails.logger.warn("[Partner bookings] #{partner.code}: #{e.class}: #{e.message}")
+      nil
+    end
+
+    # Verifies a bookings request from a partner portal. Returns the fields (with :partner) or nil.
+    def verify_bookings(params, now: Time.current)
+      partner = find(params[:from])
+      return nil if partner.nil?
+
+      fields = BOOKING_FIELDS.index_with { |key| params[key].to_s }
+      expires_at = Integer(fields[:expires_at], exception: false)
+      return nil if expires_at.nil? || expires_at < now.to_i || expires_at > (now + VALID_FOR + 1.minute).to_i
+      return nil unless BOOKING_SCOPES.include?(fields[:scope])
+      return nil unless ActiveSupport::SecurityUtils.secure_compare(params[:signature].to_s, sign_bookings(partner.secret, fields))
+
+      fields.merge(partner: partner)
+    end
+
     private
+
+    def sign_bookings(secret, fields)
+      payload = BOOKING_FIELDS.map { |key| fields[key].to_s }.join("|")
+      OpenSSL::HMAC.hexdigest("SHA256", secret, "bookings-v1|#{payload}")
+    end
 
     def sign(secret, fields)
       payload = FIELDS.map { |key| fields[key].to_s }.join("|")

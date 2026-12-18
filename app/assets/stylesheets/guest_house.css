@@ -1921,13 +1921,12 @@
 }
 
 .guest-house-notification__details div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
 }
 
 .guest-house-notification__details dt {
-  min-width: 90px;
   color: var(--guest-house-muted);
   font-weight: 600;
 }
@@ -1941,4 +1940,37 @@
 /* A partner guest house is selected: only the guest house choice and its card stay visible */
 .is-partner-guest-house > *:not(.guest-house-field--guest-house):not(.guest-house-partner-redirect):not(input[type="hidden"]) {
   display: none !important;
+}
+
+/* Bookings made on a partner portal, listed in My Booking Records */
+.guest-house-partner-bookings .guest-house-section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.guest-house-partner-booking-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.guest-house-partner-booking {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid #c7d2fe;
+  border-left: 4px solid var(--guest-house-blue);
+  border-radius: 10px;
+  background: #ffffff;
+  min-width: 0;
+}
+
+.guest-house-partner-booking__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
