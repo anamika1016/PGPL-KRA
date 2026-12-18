@@ -107,12 +107,24 @@ class ItToolNotification
 
       Thread.new do
         response = get_following_redirects(URI(url))
-        unless response.is_a?(Net::HTTPSuccess)
+        if !response.is_a?(Net::HTTPSuccess)
           Rails.logger.error("[ItToolNotification] #{params[:subject]} -> #{params[:to_email]} failed: HTTP #{response.code}")
+        elsif (result = krai_result(response.body)).match?(/sent successfully/i)
+          Rails.logger.info("[ItToolNotification] #{params[:subject]} -> #{params[:to_email]} sent")
+        else
+          # KRAI answers 200 even when it could not send, with the reason in the page.
+          Rails.logger.error("[ItToolNotification] #{params[:subject]} -> #{params[:to_email]} failed: #{result}")
         end
       rescue StandardError => e
         Rails.logger.error("[ItToolNotification] #{params[:subject]} -> #{params[:to_email]} failed: #{e.class}: #{e.message}")
       end
+    end
+
+    # The status line KRAI prints, e.g. "Guest House notification email sent successfully to ..."
+    # or "Notification processing failed: ...".
+    def krai_result(body)
+      text = body.to_s.gsub(%r{<(style|script)\b.*?</\1>}im, " ").gsub(/<[^>]+>/, " ").gsub(/\s+/, " ").strip
+      text.gsub(/KRAI [A-Za-z ]*? Notification\s*/i, "").strip[0, 300]
     end
 
     MAX_REDIRECTS = 5
