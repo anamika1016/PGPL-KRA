@@ -336,14 +336,12 @@ class GuestHouseBookingsController < ApplicationController
   def render_guest_house_receipt
     disposition = params[:download] == "1" ? "attachment" : "inline"
     filename = "Guest_House_Receipt_#{@receipt_booking.payment_receipt_number || @receipt_booking.booking_reference_label}"
-    render pdf: filename,
-           template: "guest_house_receipts/receipt",
-           formats: [ :pdf ],
-           layout: "pdf",
-           page_size: "A4",
-           margin: { top: 8, bottom: 8, left: 8, right: 8 },
-           disposition: disposition,
-           print_media_type: true
+    render_pdf_with_fallback filename: filename,
+                             template: "guest_house_receipts/receipt",
+                             page_size: "A4",
+                             margin: { top: 8, bottom: 8, left: 8, right: 8 },
+                             disposition: disposition,
+                             print_media_type: true
   end
 
   # Bookings this employee (or, for HOD, any employee of this company) made on partner portals.

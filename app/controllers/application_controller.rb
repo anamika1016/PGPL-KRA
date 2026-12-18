@@ -1,4 +1,5 @@
 class ApplicationController < ActionController::Base
+  include PdfRendering
   before_action :authenticate_user_for_request!
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :restrict_partner_users

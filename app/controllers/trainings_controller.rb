@@ -466,17 +466,15 @@ class TrainingsController < ApplicationController
   private
 
   def render_certificate
-    render pdf: "Certificate_#{@display_title}",
-           template: "trainings/certificate",
-           formats: [ :pdf ],
-           layout: "pdf",
-           orientation: "Landscape",
-           page_size: "A4",
-           margin: { top: 0, bottom: 0, left: 0, right: 0 },
-           no_background: false,
-           print_media_type: true,
-           disable_smart_shrinking: true,
-           zoom: 1
+    render_pdf_with_fallback filename: "Certificate_#{@display_title}",
+                             template: "trainings/certificate",
+                             orientation: "Landscape",
+                             page_size: "A4",
+                             margin: { top: 0, bottom: 0, left: 0, right: 0 },
+                             no_background: false,
+                             print_media_type: true,
+                             disable_smart_shrinking: true,
+                             zoom: 1
   end
 
   private
