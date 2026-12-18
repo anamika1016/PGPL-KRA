@@ -76,7 +76,7 @@
           <%= form.label :booking_for, "Booking For" %>
           <%= form.select :booking_for, [ [ "Self", "self" ], [ "Guest", "guest" ], [ "Auditor", "auditor" ] ], { prompt: "Select" }, class: "guest-house-select guest-house-select--booking", required: true, data: { guest_house_booking_for: true } %>
         </div>
-        <div class="guest-house-field">
+        <div class="guest-house-field guest-house-field--guest-house">
           <%= form.label :guest_house_id, "Guest House Name" %>
           <% guest_house_options = @guest_houses.map do |house|
                if house.partner_owned?

@@ -38,6 +38,8 @@ const initGuestHouse = () => {
       const option = select.selectedOptions[0];
       const partnerUrl = option?.dataset.partnerUrl;
       notice.hidden = !partnerUrl;
+      // Booking happens on the partner portal, so this portal's booking fields are not needed.
+      form.classList.toggle("is-partner-guest-house", Boolean(partnerUrl));
       if (submit) {
         submit.disabled = Boolean(partnerUrl);
         submit.style.display = partnerUrl ? "none" : "";

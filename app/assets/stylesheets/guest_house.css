@@ -1937,3 +1937,8 @@
   color: var(--guest-house-text);
   overflow-wrap: anywhere;
 }
+
+/* A partner guest house is selected: only the guest house choice and its card stay visible */
+.is-partner-guest-house > *:not(.guest-house-field--guest-house):not(.guest-house-partner-redirect):not(input[type="hidden"]) {
+  display: none !important;
+}
