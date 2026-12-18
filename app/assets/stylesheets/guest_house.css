@@ -1880,3 +1880,29 @@
   font-size: inherit;
 }
 
+
+/* Who booked, shown under each guest house notification */
+.guest-house-notification__details {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 4px;
+  font-size: 13px;
+}
+
+.guest-house-notification__details div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.guest-house-notification__details dt {
+  min-width: 90px;
+  color: var(--guest-house-muted);
+  font-weight: 600;
+}
+
+.guest-house-notification__details dd {
+  margin: 0;
+  color: var(--guest-house-text);
+  overflow-wrap: anywhere;
+}

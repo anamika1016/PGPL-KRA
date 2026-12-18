@@ -44,6 +44,18 @@
                   <span><%= time_ago_in_words(notification.created_at) %> ago</span>
                 </div>
                 <p><%= notification.message %></p>
+                <% booking = notification.guest_house_booking %>
+                <% if notification.guest_house_waitlist_id.blank? && booking %>
+                  <dl class="guest-house-notification__details">
+                    <div><dt>Booked by</dt><dd><%= booking.requester_summary %></dd></div>
+                    <div><dt>Guest house</dt><dd><%= booking.guest_house&.name %> &middot; <%= booking.booking_for_label %></dd></div>
+                    <div><dt>Stay</dt><dd><%= booking.booking_date&.strftime("%d %b %Y") %> <%= booking.checkin_label %> to <%= booking.effective_checkout_date&.strftime("%d %b %Y") %> <%= booking.checkout_label %> &middot; <%= pluralize(booking.rooms_count, "room") %></dd></div>
+                    <% guests = booking.external_booking? ? booking.guest_house_booking_guests.map(&:full_name).compact_blank : [] %>
+                    <% if guests.any? %>
+                      <div><dt>Guests</dt><dd><%= guests.join(", ") %></dd></div>
+                    <% end %>
+                  </dl>
+                <% end %>
                 <small><%= notification.guest_house_waitlist_id.present? ? "Availability waitlist" : notification.guest_house_booking.booking_reference_label %></small>
               </div>
               <%= button_to "Open", open_guest_house_notification_path(notification), method: :patch, class: "guest-house-btn light" %>

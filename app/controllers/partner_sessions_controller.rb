@@ -40,6 +40,7 @@ class PartnerSessionsController < ApplicationController
     user.email = email if email_owner.nil?
     user.partner_name = fields[:name].presence || user.partner_name
     user.partner_mobile = fields[:mobile].presence || user.partner_mobile
+    user.partner_designation = fields[:designation].presence || user.partner_designation
     user.save!
     user
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique => e

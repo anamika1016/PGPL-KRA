@@ -189,8 +189,18 @@ class GuestHouseBooking < ApplicationRecord
   end
 
   def requester_designation
-    detail = user&.mapped_employee_detail
-    detail&.post.presence || detail&.position.presence || user&.role.to_s
+    user&.designation_label.presence || user&.role.to_s
+  end
+
+  # "Name (Designation, PGPL, Emp. Code 1234, Mobile 98...)" for admin notifications.
+  def requester_summary
+    details = [
+      user&.designation_label,
+      user&.company_code,
+      user&.employee_code.presence && "Emp. Code #{user.employee_code}",
+      requester_mobile.presence && "Mobile #{requester_mobile}"
+    ].compact_blank
+    details.any? ? "#{requester_name} (#{details.join(', ')})" : requester_name.to_s
   end
 
   def single_room_eligible?

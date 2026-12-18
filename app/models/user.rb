@@ -129,6 +129,12 @@ class User < ApplicationRecord
     mapped_employee_detail&.employee_name.presence || partner_name.presence || employee_code.presence || email
   end
 
+  # Designation from the employee master, or the one a partner portal sent at sign-in.
+  def designation_label
+    detail = mapped_employee_detail
+    detail&.post.presence || detail&.position.presence || partner_designation.presence
+  end
+
   # Company this user belongs to: a partner company code for partner accounts, else this portal's company.
   def company_code
     partner_company.presence || GuestHousePartners.company_code

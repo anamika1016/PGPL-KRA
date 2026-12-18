@@ -3,7 +3,7 @@ class GuestHouseNotificationsController < ApplicationController
 
   def index
     @notifications = current_user.guest_house_notifications
-                                 .includes(:guest_house_booking, :guest_house_waitlist, :actor)
+                                 .includes(:guest_house_waitlist, :actor, guest_house_booking: [ :guest_house, :guest_house_booking_guests, { user: :employee_detail } ])
                                  .recent_first
                                  .limit(100)
     @unread_count = current_user.guest_house_notifications.unread.count

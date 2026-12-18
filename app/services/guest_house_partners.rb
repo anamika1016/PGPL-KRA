@@ -15,7 +15,7 @@ class GuestHousePartners
 
   LANDING_PAGES = %w[book records].freeze
   VALID_FOR = 5.minutes
-  FIELDS = %i[from emp_code name email mobile to expires_at].freeze
+  FIELDS = %i[from emp_code name email mobile designation to expires_at].freeze
 
   class << self
     def company_code
@@ -51,6 +51,7 @@ class GuestHousePartners
         name: user.display_name.to_s,
         email: user.email.to_s.strip.downcase,
         mobile: (user.mapped_employee_detail&.mobile_number || user.partner_mobile).to_s,
+        designation: user.designation_label.to_s,
         to: LANDING_PAGES.include?(to.to_s) ? to.to_s : "book",
         expires_at: (now + VALID_FOR).to_i.to_s
       }
