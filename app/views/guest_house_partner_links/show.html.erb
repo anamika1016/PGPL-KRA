@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opening <%= @partner.label %></title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f4f7fb; font-family: Arial, sans-serif; color: #0f172a; }
+    .box { max-width: 420px; margin: 16px; padding: 28px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 10px 30px rgba(15, 23, 42, .08); }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 0 0 18px; color: #475569; font-size: 14px; line-height: 1.5; }
+    button { padding: 10px 18px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Opening <%= @partner.label %></h1>
+    <p>You are being signed in to the <%= @partner.code %> portal. The <%= @partner.code %> guest house admin will handle your booking, check-in and bill.</p>
+    <form id="partner-sign-in" action="<%= @action_url %>" method="post">
+      <% @fields.each do |name, value| %>
+        <input type="hidden" name="<%= name %>" value="<%= value %>">
+      <% end %>
+      <button type="submit">Continue</button>
+    </form>
+  </div>
+  <script>document.getElementById("partner-sign-in").submit();</script>
+</body>
+</html>

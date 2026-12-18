@@ -119,6 +119,8 @@
       <nav class="hs-accordion-group p-3 w-full flex flex-col flex-wrap" data-hs-accordion-always-open>
         <ul class="flex flex-col space-y-1">
 
+          <% partner_user = current_user.partner_company.present? %>
+          <% unless partner_user %>
           <!-- Employee Forms - Show for all employee types -->
           <% if current_user.employee? || current_user.hod? || current_user.admin? || current_user.l1_employer? || current_user.l2_employer? %>
           <li class="hs-accordion" id="users-accordion">
@@ -310,7 +312,9 @@
                 <span class="font-semibold text-base">User Quiz Details</span>
               <% end %>
             </li>
-          <% end %><li>
+          <% end %>
+          <% end %>
+          <li>
             <% guest_house_menu_open = %w[guest_house_bookings guest_houses guest_house_notifications].include?(controller_name) %>
             <% guest_house_unread_count = current_user.guest_house_notifications.unread.count %>
             <details <%= "open" if guest_house_menu_open %>>
@@ -377,6 +381,7 @@
           </li>
 
 
+          <% unless partner_user %>
           <li class="hs-accordion" id="help-desk-accordion">
             <%
               help_desk_user_badge_count = help_desk_user_action_count
@@ -450,6 +455,8 @@
               </ul>
             </details>
           </li>
+
+          <% end %>
 
           <!-- User Profile/Settings - Show for all users -->
           <li class="hs-accordion" id="users-accordion">

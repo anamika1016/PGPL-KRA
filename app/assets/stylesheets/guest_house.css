@@ -1497,6 +1497,59 @@
   min-width: 120px;
 }
 
+/* Partner company guest houses */
+.guest-house-partner-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.guest-house-partner-card {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: var(--guest-house-text);
+  text-decoration: none;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.guest-house-partner-card:hover {
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+  transform: translateY(-1px);
+}
+
+.guest-house-partner-card__code {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--guest-house-blue);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.guest-house-partner-card span:last-child {
+  color: var(--guest-house-blue-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.guest-house-partner-note {
+  display: grid;
+  gap: 4px;
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.guest-house-partner-note span {
+  color: var(--guest-house-muted);
+  font-size: 14px;
+}
+
 @media (max-width: 760px) {
   .guest-house-approval-form {
     grid-template-columns: 1fr;

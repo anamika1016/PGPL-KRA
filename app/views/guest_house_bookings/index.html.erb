@@ -29,6 +29,29 @@
       </div>
     </section>
 
+    <% if current_user.partner_company.present? %>
+      <section class="guest-house-panel guest-house-partner-note">
+        <strong>Booking as a <%= current_user.partner_company %> employee</strong>
+        <span>Your booking goes to the <%= GuestHousePartners.company_code %> guest house admin, who will handle check-in, bill and payment. Updates come to <%= current_user.email %>.</span>
+      </section>
+    <% elsif GuestHousePartners.any? %>
+      <section class="guest-house-panel guest-house-partner-panel">
+        <div class="guest-house-panel__header">
+          <h2 class="guest-house-section-title">Other Company Guest Houses</h2>
+          <p class="guest-house-section-copy">Book a guest house of a partner company. You will be signed in to their portal and their guest house admin will handle the stay.</p>
+        </div>
+        <div class="guest-house-partner-list">
+          <% GuestHousePartners.all.each do |partner| %>
+            <%= link_to guest_house_partner_path(partner.code, to: "book"), class: "guest-house-partner-card", data: { turbo: false } do %>
+              <span class="guest-house-partner-card__code"><%= partner.code %></span>
+              <strong><%= partner.label %></strong>
+              <span>Book on <%= partner.code %> portal →</span>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
     <section class="guest-house-panel">
       <div class="guest-house-panel__header">
         <h2 class="guest-house-section-title">New Booking</h2>

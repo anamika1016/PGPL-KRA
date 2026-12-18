@@ -179,7 +179,12 @@ class GuestHouseBooking < ApplicationRecord
   end
 
   def requester_mobile
-    user&.mapped_employee_detail&.mobile_number
+    user&.mapped_employee_detail&.mobile_number.presence || user&.partner_mobile
+  end
+
+  # Partner company code when the booking came from a partner portal (e.g. "ASA"), else nil.
+  def requester_partner_company
+    user&.partner_company.presence
   end
 
   def requester_designation

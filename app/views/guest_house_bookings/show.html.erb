@@ -39,7 +39,7 @@
         <div><span>Guests / Beds</span><strong><%= @booking.external_booking? ? @booking.active_booking_guests.size : @booking.rooms_count %></strong></div>
         <div><span>Rooms Allocated</span><strong><%= @booking.allocation_room_units %></strong></div>
         <div><span>Beds Charged</span><strong><%= @booking.chargeable_bed_units %></strong></div>
-        <div><span>Guest</span><strong><%= @booking.requester_name %></strong></div>
+        <div><span><%= @booking.external_booking? ? "Booked By" : "Guest" %></span><strong><%= @booking.requester_name %><%= " (#{@booking.requester_partner_company})" if @booking.requester_partner_company %></strong></div>
         <div><span>Check-in</span><strong><%= @booking.checkin_label %></strong></div>
         <div><span>Check-out Date</span><strong><%= @booking.effective_checkout_date.strftime("%d %b %Y") %></strong></div>
         <div><span>Check-out</span><strong><%= @booking.effective_checkout_time&.strftime("%I:%M %p") %></strong></div>

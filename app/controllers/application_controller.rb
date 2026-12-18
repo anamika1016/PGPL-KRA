@@ -1,6 +1,7 @@
 class ApplicationController < ActionController::Base
   before_action :authenticate_user_for_request!
   before_action :configure_permitted_parameters, if: :devise_controller?
+  before_action :restrict_partner_users
 
   protected
 
@@ -138,6 +139,19 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  # Pages an employee of a partner company (signed in over a partner link) may use.
+  PARTNER_ALLOWED_CONTROLLERS = %w[
+    guest_house_bookings guest_house_booking_guests guest_house_notifications
+    partner_sessions settings
+  ].freeze
+
+  def restrict_partner_users
+    return unless user_signed_in? && current_user.partner_company.present?
+    return if devise_controller? || PARTNER_ALLOWED_CONTROLLERS.include?(controller_name)
+
+    redirect_to guest_house_bookings_path
+  end
 
   def authenticate_user_for_request!
     return if devise_controller? || user_signed_in?

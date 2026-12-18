@@ -32,6 +32,11 @@
       </div>
       <div class="guest-house-toolbar__actions">
         <%= link_to "New Booking", guest_house_bookings_path, class: "guest-house-btn" %>
+        <% if current_user.partner_company.blank? %>
+          <% GuestHousePartners.all.each do |partner| %>
+            <%= link_to "My #{partner.code} Bookings", guest_house_partner_path(partner.code, to: "records"), class: "guest-house-btn light", data: { turbo: false } %>
+          <% end %>
+        <% end %>
         <% if current_user.hod? || current_user.managed_guest_houses.exists? %>
           <%= link_to "Admin Bookings", admin_guest_house_bookings_path, class: "guest-house-btn secondary" %>
         <% end %>

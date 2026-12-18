@@ -7,7 +7,7 @@
     <div class="guest-house-admin-card__title">
       <span class="guest-house-eyebrow"><%= booking.guest_house.name %></span>
       <h3><%= booking.booking_reference_label %></h3>
-      <p><%= booking.requester_name %> · <%= booking.user.email %> · Booked for <%= booking.booking_for_label %></p>
+      <p><%= booking.requester_name %><% if booking.requester_partner_company %> <span class="guest-house-badge is-info"><%= booking.requester_partner_company %></span><% end %> · <%= booking.user.email %> · Booked for <%= booking.booking_for_label %></p>
       <% if booking.external_booking? && booking.guest_house_booking_guests.present? %>
         <p><%= booking.booking_for_label %>: <%= booking.guest_house_booking_guests.map(&:full_name).to_sentence %></p>
       <% end %>
